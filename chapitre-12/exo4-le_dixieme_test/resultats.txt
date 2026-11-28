@@ -1,0 +1,11 @@
+1. Sans modification, aucune sauvegarde en une heure OK
+2. Modification non sauvegardee avant l'intervalle OK
+3. Modification sauvegardee a l'intervalle OK
+4. Aucune nouvelle sauvegarde sans modification OK
+5. Modification sauvegardee immediatement apres longue attente OK
+6. Saved annule une sauvegarde en attente OK
+7. Le secours est different du document original OK
+8. Le secours commence par le chemin du document OK
+9. Une planche sans nom possede un chemin de secours OK
+10. Un temps negatif ne fait pas reculer le compteur OK
+TOUS LES TESTS PASSENT

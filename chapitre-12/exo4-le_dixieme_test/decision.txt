@@ -1,0 +1,8 @@
+Le dixième test :
+Le dixième test vérifie que lorsqu'un temps négatif est transmis à Tick(), le compteur de temps écoulé ne diminue pas. Une valeur négative est ignorée afin de préserver le bon fonctionnement de la sauvegarde automatique.
+
+Il passait du premier coup :
+Oui. Le dixième test est passé dès la première exécution du programme.
+
+La décision :
+Le comportement observé est correct. Un temps négatif ne doit pas faire reculer le compteur, car cela pourrait retarder une sauvegarde attendue. Nous conservons donc l'implémentation qui ignore les valeurs négatives.
