@@ -1,0 +1,41 @@
+RECHERCHE - SYSTEME D'AUTOSAUVEGARDE NKREF
+
+Mettre en place un système d'autosauvegarde automatique pour éviter la perte des travaux réalisés dans NkRef en cas de fermeture inattendue de l'application.
+
+1. ELEMENTS A SAUVEGARDER
+- Les images importées.
+- Les images collées depuis le presse-papiers.
+- La position et la taille des images.
+- La rotation et l'opacité.
+- Les effets miroir horizontal et vertical.
+- Les dessins et les traits.
+- Le zoom et la position de la vue.
+- Le thème clair ou sombre.
+- L'affichage ou le masquage de la grille.
+
+2. FONCTIONNEMENT PREVU
+- Détecter les modifications apportées à la planche.
+- Déclencher une autosauvegarde après un délai d'inactivité.
+- Conserver une copie de récupération indépendante du fichier .nkref original.
+- Ne pas modifier l'état boardDirty pendant l'autosauvegarde.
+- Ne pas modifier le chemin du fichier actuellement ouvert.
+- Ne pas remplacer directement une sauvegarde valide par un fichier incomplet.
+
+3. RECUPERATION
+Au prochain démarrage de NkRef :
+- Vérifier si une autosauvegarde existe.
+- Vérifier si son contenu est valide.
+- Proposer à l'utilisateur de récupérer la dernière planche.
+- Permettre de refuser la récupération.
+- Ne jamais restaurer silencieusement une ancienne planche.
+
+4. SECURITE
+- Conserver le format NKRF v1 existant.
+- Préserver les images originales.
+- Éviter les pertes de données en cas d'échec d'écriture.
+- Ne pas supprimer une récupération avant de vérifier qu'une nouvelle sauvegarde est valide.
+
+5. ETAT DU TRAVAIL
+Les structures de la planche, la sérialisation, les sources d'images et les opérations de réordonnancement ont été examinées.
+
+L'implémentation du système d'autosauvegarde et les tests restent à réaliser.

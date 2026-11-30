@@ -1,0 +1,57 @@
+ENDROITS ET FICHIERS CONCERNES - NKREF
+
+DOSSIER DU PROJET
+D:\Nkentseu\Applications\NkRef\
+
+DOSSIER DES SOURCES
+D:\Nkentseu\Applications\NkRef\src\NkRef\
+
+FICHIERS PRINCIPAUX
+
+1. NkRefBoard.h
+Chemin :
+Applications/NkRef/src/NkRef/NkRefBoard.h
+
+Rôle :
+Gestion des éléments de la planche, des traits et des identifiants.
+
+2. NkRefFile.h
+Chemin :
+Applications/NkRef/src/NkRef/NkRefFile.h
+
+Rôle :
+Sérialisation et désérialisation des planches au format NKRF v1.
+
+3. main.cpp
+Chemin :
+Applications/NkRef/src/NkRef/main.cpp
+
+Rôle :
+Gestion de l'interface, des images, des textures, de l'ouverture, de l'enregistrement et de la boucle principale.
+
+4. NkRefAutosave.h
+Chemin prévu :
+Applications/NkRef/src/NkRef/NkRefAutosave.h
+
+Rôle prévu :
+Gestion de l'autosauvegarde et de la récupération des planches.
+
+EMPLACEMENT PREVU DES FICHIERS DE DOCUMENTATION
+
+Applications/NkRef/docs/recherche.txt
+Applications/NkRef/docs/endroit.txt
+
+EMPLACEMENT PREVU DES AUTOSAUVEGARDES
+
+Répertoire de données de l'application :
+NkDirectory::GetAppDataDirectory() / "NkRef"
+
+Le chemin définitif et le nom des fichiers de récupération restent à définir pendant l'implémentation.
+
+ATTENTION
+Ne pas modifier les configurations locales existantes :
+.vscode/settings.json
+config/graphics.jenga
+pyrightconfig.json
+
+Préserver également les modifications déjà effectuées dans NkRef.jenga, NkRefBoard.h et main.cpp.
