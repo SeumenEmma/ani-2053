@@ -1,0 +1,34 @@
+commit : f77094fcf
+
+Minutes : 10 min 06 s
+
+Porte 1 — Projet : `GemCrush.jenga`
+
+Le fichier Jenga constitue le point d'entrée de la configuration du projet. Il permet d'identifier le projet et son environnement de construction.
+
+Porte 2 — Main : `src/main.cpp`
+
+Le fichier principal initialise les éléments nécessaires au fonctionnement du jeu, gère les différents écrans et coordonne les interactions entre le joueur, l'interface et la logique du jeu.
+
+Porte 3 — En-têtes : `.h`
+
+Les en-têtes révèlent deux grandes parties :
+
+- Règles : gestion des gemmes, du plateau, des niveaux et détection des combinaisons.
+- Interface (Ui) : apparence des gemmes, audio, HUD, écrans et thème graphique.
+
+Porte 4 — Tests / auto-vérifications
+
+Aucun fichier de test séparé n'a été repéré avec la recherche effectuée. Le fichier `main.cpp` contient une fonction `RunSelfTest()` avec 8 auto-vérifications portant notamment sur les échanges de gemmes, les gestes, les niveaux, les étoiles et les objectifs.
+
+Le rapport règles/glue : 8 / 10
+
+Ce que je sais :
+
+GemCrush est organisé autour d'une séparation entre la logique du jeu et son interface. Les règles sont réparties dans quatre modules : `NkGem`, `NkGemBoard`, `NkGemLevels` et `NkMatchFinder`. L'interface est organisée dans le dossier `Ui`, avec les modules dédiés au dessin, à l'audio, au HUD, aux écrans et au thème graphique.
+
+Le fichier `main.cpp` coordonne les différentes parties du jeu. J'ai également identifié huit auto-vérifications dans la fonction `RunSelfTest()`.
+
+Ce que j'ignore encore :
+
+Je ne connais pas tous les détails de l'implémentation réelle des fonctions, ni tous les comportements internes du jeu. Je n'ai pas inspecté les autres fichiers `.cpp`, conformément aux consignes de l'exercice. Les déclarations et les commentaires des en-têtes permettent de comprendre l'organisation et les responsabilités des modules, mais ne suffisent pas à vérifier toute leur implémentation.
