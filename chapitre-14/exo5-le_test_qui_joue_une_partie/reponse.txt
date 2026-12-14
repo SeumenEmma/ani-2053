@@ -1,0 +1,10 @@
+commit : 1f0ecb9
+
+Ce que le banc vérifie déjà :
+Le banc vérifie les règles principales du jeu de dames : la position de départ, les prises obligatoires, la rafle maximale, les déplacements des pions et des dames, la promotion et la défaite lorsqu'un joueur n'a plus de coup légal. Il teste également certains scénarios de partie et l'interface graphique.
+
+Ce que mon test ajoute :
+Mon test joue une partie complète avec les vraies règles de NkDames, sans fenêtre ni interface graphique. À chaque tour, il choisit le premier coup de la liste des coups légaux. Il vérifie qu'aucun coup n'est refusé, que la partie se termine, que le camp au trait n'a plus de coup et que le gagnant est l'autre camp. Il rejoue ensuite une deuxième partie et compare les résultats pour vérifier que la partie est reproductible.
+
+Ce qu'il ne protège pas :
+Mon test ne vérifie pas toutes les situations possibles du jeu. Il ne garantit pas que tous les coups et toutes les règles sont corrects. Il ne teste pas non plus l'affichage, les interactions avec les joueurs ni le fonctionnement de l'interface graphique.
