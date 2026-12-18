@@ -1,0 +1,77 @@
+# Analyse des endroits où appeler Avant — NkRef
+
+## 1. Identification
+
+- Commit étudié : `f77094fcf`
+- Fichier analysé : `Applications/NkRef/src/NkRef/main.cpp`
+- Commande utilisée :
+
+```powershell
+git --no-pager grep -n -B 5 -A 3 -F "boardDirty = true" -- Applications/NkRef/src/NkRef/main.cpp
+```
+
+- Nombre d'occurrences de `boardDirty = true` : **19**
+
+## 2. Sites où appeler Avant
+
+### Avec Avant
+
+Ces opérations modifient directement l'état de la planche. L'instantané doit être pris avant la modification.
+
+- Ligne 649 : ajout d'une image avec `board.AddItem`.
+- Ligne 691 : collage d'une image avec `board.AddItem`.
+- Ligne 728 : suppression des éléments sélectionnés avec `board.RemoveSelected`.
+- Ligne 761 : changement de l'ordre des images avec `board.RaiseActive`.
+- Ligne 1279 : miroir horizontal avec `board.MirrorSelected(true)`.
+- Ligne 1282 : miroir vertical avec `board.MirrorSelected(false)`.
+- Ligne 1307 : rangement des images avec `board.Pack`.
+- Ligne 1368 : rangement des images déclenché par l'agent.
+- Ligne 1432 : rangement des images depuis le panneau.
+- Ligne 1466 : annulation du dernier trait avec `board.UndoStroke`.
+- Ligne 1470 : suppression de tous les traits avec `board.ClearStrokes`.
+- Ligne 1477 : modification de l'opacité.
+- Ligne 1479 : modification du miroir X.
+- Ligne 1481 : modification du miroir Y.
+- Ligne 1616 : rangement des images depuis le menu contextuel.
+- Ligne 1700 : modification de l'opacité depuis le menu contextuel.
+- Ligne 1702 : modification du miroir X depuis le menu contextuel.
+- Ligne 1704 : modification du miroir Y depuis le menu contextuel.
+
+### Sans Avant
+
+Aucun appel à `Avant` n'a été identifié dans le code étudié. Les sites de la liste précédente nécessitent un instantané avant leur mutation si l'on veut pouvoir annuler ces opérations.
+
+### Avec un numéro de geste
+
+Les modifications répétées pendant un même geste doivent partager un seul instantané, pris au début du geste :
+
+- Ligne 1135 : début du dessin avec `board.BeginStroke`.
+- Ligne 1230 : ajout des points du trait avec `board.AppendStrokePoint`.
+- Ligne 1231 environ : déplacement des images avec `moveSelectionByPixels`.
+- Lignes 1236 à 1250 environ : modifications de l'échelle et de la rotation pendant le déplacement de la souris.
+
+L'instantané doit être créé au début du geste, et non à chaque mouvement de souris.
+
+## 3. Modification marquée seulement après coup
+
+À la ligne 1208, `boardDirty = true` est exécuté au relâchement de la souris, après les modifications du geste.
+
+Il faudrait appeler `Avant` au début du geste, lorsque l'utilisateur commence à dessiner, déplacer, redimensionner ou tourner un élément.
+
+## 4. Ce que l'instantané ne couvre pas
+
+Si l'instantané copie uniquement `items` et `active`, il ne couvre pas :
+
+- `strokes` : les traits dessinés et leurs points.
+- `view` : la position de la vue et le zoom.
+- `darkTheme` : le thème de l'application.
+- `showGrid` : l'affichage de la grille.
+- `sources` : les données sources des images.
+
+Le format de sauvegarde `.nkref` contient également les traits, les éléments, les propriétés des images, la vue, le thème et la grille. Il faut donc bien distinguer les données sauvegardées dans le fichier et celles prises en compte par l'instantané.
+
+## 5. Mon verdict
+
+**LISTES_DIFFERENTES**
+
+Les listes `items` et `strokes` sont différentes : elles représentent respectivement les images placées sur la planche et les traits dessinés. Un instantané qui copie uniquement `items` ne peut donc pas restaurer correctement les traits. Il faut prendre en compte les deux collections pour obtenir un état complet de la planche.
