@@ -1,0 +1,14 @@
+1. Aucune annulation au depart : OK
+2. Suppression de l'element : OK
+3. Annulation de la suppression : OK
+4. Retablissement de la suppression : OK
+5. Un futur est disponible apres annulation : OK
+6. Une nouvelle action efface le futur : OK
+7. Cent mouvements forment une seule action : OK
+8. Retour a la position initiale : OK
+9. Deux gestes necessitent deux annulations : OK
+10. La profondeur maximale est respectee : OK
+11. Annuler puis refaire restaure le meme etat : OK
+
+11/11 tests reussis
+TOUS LES TESTS PASSENT

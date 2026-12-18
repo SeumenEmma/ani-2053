@@ -1,0 +1,19 @@
+commit : f77094fcf
+
+## Ce que les tests prouvent :
+
+- L'historique commence sans possibilité d'annulation.
+- Une suppression peut être annulée puis rétablie.
+- Une nouvelle action efface la possibilité de refaire une ancienne action.
+- Un déplacement composé de 100 mouvements est enregistré comme un seul geste.
+- Deux gestes différents nécessitent deux annulations.
+- La profondeur maximale de l'historique est respectée.
+- L'annulation suivie du rétablissement restaure les propriétés testées des éléments et l'élément actif.
+
+## Ce qu'ils ne prouvent pas :
+
+- Ils ne prouvent pas que l'historique est correctement intégré à toute l'application NkRef.
+- Ils ne vérifient pas le fonctionnement de l'interface graphique.
+- Ils ne vérifient pas le rendu des images et des textures.
+- Les traits de dessin (`strokes`) ne sont pas sauvegardés dans nos instantanés : seuls `items` et `active` sont copiés.
+- Ils ne couvrent pas toutes les situations possibles d'utilisation.
