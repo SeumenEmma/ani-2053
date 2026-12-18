@@ -1,0 +1,15 @@
+Commit utilisé : `f77094fcf`
+
+**Conversion observée :**
+
+Le chargeur convertit les coordonnées Z_UP vers Y_UP selon la transformation :
+
+`(x, y, z) -> (x, z, -y)`
+
+**Symptôme sans conversion :**
+
+Le triangle défini avec Z comme axe vertical serait interprété dans un repère Y_UP comme une surface horizontale, au lieu d'être vertical.
+
+**Comment reconnaître le défaut sur une capture d'écran ?**
+
+On observerait que le triangle est couché sur le sol au lieu d'être dressé verticalement. Cela permet de repérer le problème d'orientation sans lire le fichier COLLADA.
