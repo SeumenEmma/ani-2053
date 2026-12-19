@@ -1,56 +1,26 @@
 commit : f77094fcf
 
-Les modules composés :
-- NKCanvas : gestion de l'application, des informations d'écran et des fonctions de dessin de texte.
-- NKGui : fonctions graphiques et primitives de dessin.
-- NKEvent : gestion des événements clavier et des informations liées à la zone de sécurité.
-- NKContainers : gestion des chaînes de caractères.
-- NKLogger : journalisation.
-- NKCore : types communs.
-- NKAudio : gestion du son.
-- NKMath : fonctions mathématiques et géométriques utilisées par le jeu.
+Les modules composés : NKCanvas, NKGui, NKContainers, NKLogger, NKCore, NKAudio, NKEvent et NKWindow.
 
 La commande :
-git grep -n "#include" -- Applications/NkEchecs/src
-git grep -n -E 'NkTexteLargeur|NkTexteDansBoite|NkTexte\(' -- Kernel
-git grep -n 'NkCentrerDans' -- Kernel
-git grep -n 'AddRectFilled' -- Kernel
-git grep -n -i -E 'Contains|ContainsPoint|IsInside|PointInRect|HitTest|NkRect' -- Kernel/Foundation/NKGui Kernel/Foundation/NKCanvas
-git grep -n -i 'safeArea' -- Kernel/Foundation/NKCanvas
+`git grep -n -E 'NkTexteLargeur|NkTexteDansBoite|NkTexte\(|NkDansRect|PointInRect|PointDansRect|ContainsPoint|IsPointInside' -- Kernel Applications/NkEchecs/src`
 
 Ce que j'ai comparé :
 
-1. Le dessin et la mesure du texte :
-Dans NkEchecsEcran.cpp, les fonctions MesurerW, Texte et TexteDansBoite servent de relais vers les fonctions renderer::NkTexteLargeur, renderer::NkTexte et renderer::NkTexteDansBoite.
-Les fonctions communes correspondantes sont présentes dans Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasTexte.h, aux lignes 48, 60 et 82.
-NkEchecs réutilise donc les fonctions de NKCanvas pour le texte.
+1. `MesurerW` dans `Applications/NkEchecs/src/Echecs/NkEchecsEcran.cpp:26` et `NkTexteLargeur` dans `Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasTexte.h:48`. Les deux servent à mesurer la largeur d'un texte. La fonction de NkEchecs délègue le travail à NKCanvas.
 
-2. Le centrage des rectangles :
-Dans NkEchecsEcran.cpp, à la ligne 228, le jeu appelle math::NkCentrerDans pour centrer plusieurs rectangles dans une zone disponible.
-La fonction commune est définie dans Kernel/Foundation/NKMath/src/NKMath/NkRectangle.h, à la ligne 365.
-Le jeu réutilise donc une fonction de NKMath.
+2. `Texte` dans `Applications/NkEchecs/src/Echecs/NkEchecsEcran.cpp:29` et `NkTexte` dans `Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasTexte.h:60`. Les deux servent à dessiner un texte avec une police, une position et une couleur. La fonction de NkEchecs appelle celle de NKCanvas.
 
-3. Le dessin des rectangles :
-Dans NkEchecsEcran.cpp, les fonctions de dessin utilisent dl.AddRectFilled pour remplir des rectangles.
-Cette fonction est implémentée dans Kernel/Runtime/NKGui/src/NKGui/Core/NkGuiDrawList.cpp, à la ligne 135.
-Le jeu utilise donc une primitive graphique de NKGui au lieu de réécrire son fonctionnement.
+3. `TexteDansBoite` dans `Applications/NkEchecs/src/Echecs/NkEchecsEcran.cpp:33` et `NkTexteDansBoite` dans `Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasTexte.h:82`. Les deux servent à afficher un texte dans une boîte. NkEchecs délègue cette opération à NKCanvas.
 
-4. La zone de sécurité :
-Dans NkEchecsEcran.cpp, la fonction Calculer reçoit les dimensions de l'écran et les informations safeArea.
-La structure NkLayoutInfo est définie dans Kernel/Runtime/NKCanvas/src/NKCanvas/App/NkCanvasApp.h, aux lignes 165 à 168.
-Le calcul de la zone de sécurité est effectué par NKCanvas, notamment dans NkCanvasApp.cpp à la ligne 454.
-NkEchecs utilise donc les informations fournies par le moteur.
+4. `NkDansRect` dans `Applications/NkEchecs/src/Echecs/NkEchecsEcran.cpp:38`. Cette fonction vérifie si un point se trouve dans un rectangle. Elle accepte les bords gauche et supérieur, mais exclut les bords droit et inférieur. Je n'ai pas identifié d'équivalent exact dans les parties de NKGui et NKMath examinées.
 
 Ce que NkEchecs réécrit :
 
-- NkDansRect, dans Applications/NkEchecs/src/Echecs/NkEchecsEcran.cpp, lignes 38 à 40 : cette fonction vérifie si un point se trouve dans un rectangle. Les recherches effectuées dans NKCanvas et NKGui n'ont pas permis de trouver une fonction équivalente avec les termes recherchés.
-- CaseSous, dans Applications/NkEchecs/src/Echecs/NkEchecsEcran.cpp, lignes 42 à 50 : cette fonction transforme les coordonnées d'un point en ligne et colonne du plateau, puis vérifie si la case appartient au damier. C'est une opération propre au jeu d'échecs.
-- Calculer, dans Applications/NkEchecs/src/Echecs/NkEchecsEcran.cpp, à partir de la ligne 53 : cette fonction calcule la disposition du plateau, des joueurs et des éléments de l'écran. Ce calcul est spécifique à l'interface du jeu.
+Rien parmi les fonctions comparées ne constitue une réimplémentation du travail déjà fourni par les modules. Les trois fonctions de texte sont des relais vers NKCanvas. `NkDansRect` est une fonction géométrique locale pour laquelle aucun équivalent exact n'a été identifié dans les recherches effectuées.
 
 Mon verdict : TIENT_AVEC_RESERVE
 
-La promesse tient dans l'ensemble. NkEchecs réutilise les fonctions communes de NKCanvas, NKGui et NKMath pour le texte, le dessin, le centrage et les informations de l'écran. Il ne reprend donc pas à son compte les responsabilités générales du moteur.
+Le contrat annoncé par `NkEchecsJeu.h` est respecté pour les responsabilités examinées : la fenêtre, la boucle, les entrées souris et tactiles, la zone sûre, la rotation et le cycle de vie mobile sont confiés à `NkCanvasGuiApp`. NkEchecs hérite de cette classe au lieu de réimplémenter ces responsabilités.
 
-Cependant, il conserve certaines fonctions propres au jeu, notamment le calcul des cases du plateau et la disposition des éléments de l'interface. La fonction NkDansRect est également définie directement dans le module du jeu, sans équivalent retrouvé lors des recherches effectuées.
-
-La promesse est donc respectée dans l'ensemble, avec quelques opérations géométriques conservées dans NkEchecs.
+Les comparaisons montrent également que les fonctions de texte délèguent leur travail à NKCanvas. La réserve concerne la recherche d'équivalents géométriques, qui n'a pas encore été étendue à tous les modules du moteur.
