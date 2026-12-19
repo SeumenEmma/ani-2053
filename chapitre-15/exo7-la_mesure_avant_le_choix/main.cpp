@@ -1,91 +1,49 @@
 #include <iostream>
-#include <string>
-#include <set>
+#include <iomanip>
 #include <cstdint>
 
-using namespace std;
-
 int main() {
-    uint64_t elements, taille;
-    cin >> elements >> taille;
+    std::uint64_t taille;
+    std::uint64_t profondeur;
+    std::uint64_t budget;
 
-    int m;
-    cin >> m;
-
-    uint64_t totalInverse = 0;
-    uint64_t totalInstantane = 0;
-
-    uint64_t inversesAEcrire = 0;
-    uint64_t plusCheres = 0;
-
-    set<string> types;
-
-    for (int i = 0; i < m; i++) {
-        string operation;
-        cin >> operation;
-
-        uint64_t k = 0;
-
-        if (operation != "REORDONNER") {
-            cin >> k;
-        }
-
-        uint64_t inverse = 0;
-        uint64_t instantane = elements * taille;
-
-        if (operation == "DEPLACER") {
-            inverse = 8 + 4 * k;
-        }
-        else if (operation == "TOURNER") {
-            inverse = 4 + 4 * k;
-        }
-        else if (operation == "REORDONNER") {
-            inverse = 8;
-        }
-        else if (operation == "SUPPRIMER") {
-            inverse = k * (taille + 4);
-        }
-        else if (operation == "RANGER") {
-            inverse = 12 * k;
-        }
-        else if (operation == "AJOUTER") {
-            inverse = 4 * k;
-        }
-
-        string retenu;
-
-        if (inverse < instantane) {
-            retenu = "INVERSE";
-        } else {
-            retenu = "INSTANTANE";
-            plusCheres++;
-        }
-
-        cout << operation
-             << " INVERSE " << inverse
-             << " INSTANTANE " << instantane
-             << " RETENU " << retenu << '\n';
-
-        totalInverse += inverse;
-        totalInstantane += instantane;
-
-        types.insert(operation);
-
-        if (operation == "SUPPRIMER") {
-            elements -= k;
-        }
-        else if (operation == "AJOUTER") {
-            elements += k;
-        }
+    if (!(std::cin >> taille >> profondeur >> budget)) {
+        return 0;
     }
 
-    inversesAEcrire = types.size();
+    // Coût mémoire d'un élément dans l'historique.
+    const std::uint64_t parElement = taille * profondeur;
 
-    cout << "TOTAL_INVERSE " << totalInverse << '\n';
-    cout << "TOTAL_INSTANTANE " << totalInstantane << '\n';
-    cout << "INVERSES_A_ECRIRE " << inversesAEcrire << '\n';
-    cout << "PLUS_CHERES " << plusCheres << '\n';
-    cout << "ELEMENTS " << elements << '\n';
+    std::uint64_t nombrePlanches = 0;
+    std::uint64_t nombreElements;
+
+    while (std::cin >> nombreElements) {
+        // Calcul du coût total sur 64 bits.
+        const std::uint64_t cout =
+            taille * nombreElements * profondeur;
+
+        // Conversion en centièmes de mébioctet.
+        // L'ajout de 524288 réalise l'arrondi moitié vers le haut.
+        const std::uint64_t mioCentiemes =
+            (cout * 100 + 524288) / 1048576;
+
+        std::cout << nombreElements
+                  << " COUT " << cout
+                  << " MIO "
+                  << mioCentiemes / 100 << '.'
+                  << std::setw(2) << std::setfill('0')
+                  << mioCentiemes % 100
+                  << std::setfill(' ')
+                  << " VERDICT "
+                  << (cout <= budget ? "INSTANTANE" : "INVERSE")
+                  << '\n';
+
+        ++nombrePlanches;
+    }
+
+    std::cout << "PLANCHES " << nombrePlanches << '\n';
+    std::cout << "PAR_ELEMENT " << parElement << '\n';
+    std::cout << "SEUIL " << budget / parElement << '\n';
 
     return 0;
 }
