@@ -1,0 +1,35 @@
+commit : f77094fcf
+
+La commande des inclusions : `git grep -n -F "NkGraphDocument.h"`
+
+Hors du dossier : 4
+
+Dont du code : 3
+
+Fichiers trouvés hors de `Kernel/Runtime/NKGraph` :
+
+1. `Applications/NKEditMeshHarness/src/main.cpp` — Code, banc de non-régression. Il inclut `NkGraphDocument.h` et utilise `NkEvalPlan` ainsi que `BuildPlan`. Il s'agit d'un banc, pas d'un consommateur de bibliothèque.
+
+2. `Applications/NkMatGraphCheck/src/main.cpp` — Code, banc console du graphe de matériaux. Il inclut `NkGraphDocument.h`, mais ne fait pas appel à `BuildPlan` et n'utilise pas `NkEvalPlan`.
+
+3. `Kernel/Runtime/NKRenderer/src/NKRenderer/Materials/Graph/NkMatGraphTypes.h` — Code de bibliothèque, couche des matériaux. Il inclut `NkGraphDocument.h` pour utiliser la grammaire des groupes, mais ne fait pas appel à `BuildPlan` et n'utilise pas `NkEvalPlan`.
+
+4. `Engine/Noge/ROADMAP.md` — Documentation. Ce fichier mentionne le module, mais ne constitue pas du code exécutable.
+
+Ceux qui l'emploient : 1
+
+Le seul fichier de code externe qui utilise réellement `NkEvalPlan` et appelle `BuildPlan` est `Applications/NKEditMeshHarness/src/main.cpp`. C'est un banc de non-régression.
+
+La commande de la definition : `Select-String -Path .\Kernel\Runtime\NKGraph\src\NKGraph\NkGraphDocument.inl -Pattern "BuildPlan" -Context 8,20`
+
+La definition : `Kernel/Runtime/NKGraph/src/NKGraph/NkGraphDocument.inl:380`
+
+La définition est le corps de la fonction `inline NkPlanError NkGraphDocument::BuildPlan(NkEvalPlan &out) const`.
+
+Les autres occurrences trouvées dans `Kernel/Runtime/NKGraph` sont des déclarations, des commentaires, de la documentation ou des appels dans le banc interne `tests/mesure_groupes.cpp`. Les fichiers `mesure_groupes.sortie.txt` contiennent des résultats de test.
+
+Appels hors des bancs : 0
+
+Mon verdict : SANS_CONSOMMATEUR
+
+Le plan d'évaluation est bien défini dans le cœur NKGraph et il est utilisé par des bancs de test. Cependant, parmi les fichiers de code qui incluent `NkGraphDocument.h` hors du cœur, aucun consommateur de bibliothèque ne fait réellement appel à `BuildPlan`. Le seul fichier externe qui l'utilise est `NKEditMeshHarness`, qui est un banc de non-régression. Le système possède donc le mécanisme, mais aucun consommateur réel de bibliothèque identifié dans cette recherche.
