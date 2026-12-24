@@ -1,0 +1,16 @@
+Commit : `f77094fcf92ee4a5ec79d8c5ae3a229531c0ffca`
+
+**Étiquette d'arrêt :** `EDITION_DE_LIENS`
+
+**Fichier et ligne :** `petit_graphe.cpp`, ligne 89.
+
+**Diagnostic :** La liaison d'exécution entre `apres` et `avant` fonctionne, mais la liaison de données entre `resultat` (type réel) et `texte` (type texte) échoue avec l'erreur `type-incompatible`.
+
+**Témoin à trois nombres :**
+- Avant correction : `through the graph : 0.0`
+- Calcul du nœud seul : `the node alone : 5.0`
+- Après correction : `after the fix : 5.0`
+
+**Correction :** L'appel `graph.AllowConversion(reel, texte);` autorise la conversion nécessaire avant de refaire la liaison.
+
+**Ce que le projet doit faire :** Autoriser la conversion entre les types réel et texte, connecter correctement les sockets, reconstruire le plan et permettre d'obtenir le même résultat que le calcul du nœud seul.

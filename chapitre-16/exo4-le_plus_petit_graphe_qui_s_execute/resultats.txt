@@ -1,0 +1,9 @@
+through the graph : 0.0
+the node alone : 5.0
+Connect exec : ok
+Connect data : type-incompatible
+BuildPlan : ok
+plan steps : 3
+Connect after fix : ok
+BuildPlan after fix : ok
+after the fix : 5.0
